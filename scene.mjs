@@ -6,7 +6,7 @@ export const DURATION = 5;
 
 const PIVOT_X = 540;
 const PIVOT_Y = 406;
-const RADIUS = 2.6;
+const RADIUS = 2.5;
 const BLUE = '#46a7ff';
 
 export function angleAt(seconds) {
