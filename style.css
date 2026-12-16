@@ -1,0 +1,28 @@
+html,
+body {
+  margin: 0;
+  background: #000;
+}
+
+#player {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  touch-action: manipulation;
+}
+
+#player:focus-visible {
+  outline: 2px solid #49a5fb;
+  outline-offset: -5px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
