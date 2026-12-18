@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Particle clusters</title>
+<style>html,body{margin:0;background:#000;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c" width="1280" height="720"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=1280,H=720,N=9,PER=260;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.2832*rnd());
+const blobs=Array.from({length:N},(_,i)=>({
+  fx:.25+rnd()*.5,fy:.3+rnd()*.5,px:rnd()*6.28,py:rnd()*6.28,
+  ax:70+rnd()*60,ay:230+rnd()*100,cx:W/2+(rnd()-.5)*40,
+  s:7+rnd()*6,
+  pts:Array.from({length:PER},()=>({x:gauss(),y:gauss(),a:.4+rnd()*.6,r:rnd()}))
+}));
+function frame(ms){
+  const t=ms/1000;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  blobs.forEach((b,i)=>{
+    const cx=b.cx+b.ax*Math.sin(b.fx*t*2+b.px)+30*Math.sin(t*.9+i);
+    const cy=H/2+b.ay*Math.sin(b.fy*t*1.6+b.py);
+    const vx=b.ax*b.fx*2*Math.cos(b.fx*t*2+b.px),vy=b.ay*b.fy*1.6*Math.cos(b.fy*t*1.6+b.py);
+    const sp=Math.hypot(vx,vy),ang=Math.atan2(vy,vx),stretch=1+sp/90;
+    const c=Math.cos(ang),s=Math.sin(ang);
+    for(const p of b.pts){
+      const u=p.x*b.s*stretch,v=p.y*b.s;
+      const bend=u*u*.02*(i%2?1:-1);
+      const x=cx+u*c-(v+bend)*s,y=cy+u*s+(v+bend)*c;
+      ctx.fillStyle=`rgba(${60+p.r*40|0},${150+p.r*30|0},255,${p.a})`;
+      ctx.fillRect(x,y,1.6,1.6);
+    }
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
