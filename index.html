@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rotating clusters</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script src="dots.js"></script>
+<script>
+  // Values measured from clip.mp4 (1280x720, 60 fps, 5 s).
+  const PIVOT_X = 678.57;
+  const PIVOT_Y = 379.76;
+  const DEG_PER_SEC = 84.41;
+  const DOT_RADIUS = 2.6;
+  const DOT_COLOR = "rgb(71, 165, 251)";
+  const DURATION = 5;
+
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+
+  function draw(t) {
+    const a = (DEG_PER_SEC * t * Math.PI) / 180;
+    const c = Math.cos(a), s = Math.sin(a);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = DOT_COLOR;
+    ctx.beginPath();
+    for (const [x, y] of window.DOTS) {
+      const px = PIVOT_X + c * x - s * y;
+      const py = PIVOT_Y + s * x + c * y;
+      ctx.moveTo(px + DOT_RADIUS, py);
+      ctx.arc(px, py, DOT_RADIUS, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+
+  const params = new URLSearchParams(location.search);
+  if (params.has("t")) {
+    draw(parseFloat(params.get("t")));
+  } else {
+    const start = performance.now();
+    const loop = (now) => {
+      draw(((now - start) / 1000) % DURATION);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+</script>
+</body>
+</html>
