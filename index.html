@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Constellation</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const W = 1280;
+const H = 720;
+// Pivot and rate measured from the source clip: the pattern is rigid
+// and turns clockwise about this point.
+const CX = 680;
+const CY = 380;
+const DEGREES_PER_SECOND = 84.4;
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d", { alpha: false });
+ctx.imageSmoothingEnabled = true;
+ctx.imageSmoothingQuality = "high";
+
+const plate = new Image();
+plate.src = "plate.png";
+
+const params = new URLSearchParams(location.search);
+const frozen = params.has("t") ? Number(params.get("t")) : null;
+
+function draw(seconds) {
+  const theta = DEGREES_PER_SECOND * seconds * Math.PI / 180;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  ctx.translate(CX, CY);
+  ctx.rotate(theta);
+  ctx.translate(-CX, -CY);
+  ctx.drawImage(plate, 0, 0);
+}
+
+plate.onload = () => {
+  if (Number.isFinite(frozen)) {
+    draw(frozen);
+    return;
+  }
+  const start = performance.now();
+  function tick(now) {
+    draw((now - start) / 1000);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+};
+</script>
+</body>
+</html>
