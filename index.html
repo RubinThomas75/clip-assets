@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Clip recreation</title>
+<style>html,body{margin:0;background:#000;height:100%;overflow:hidden}canvas{display:block;margin:auto;max-width:100vw;max-height:100vh;aspect-ratio:16/9}</style>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*Math.PI*rnd());
+const DUR=5;
+const clusters=[];
+for(let i=0;i<9;i++){
+  const n=i%3==0?260:150;
+  clusters.push({n,cx:560+rnd()*260,cy:60+i*75+rnd()*20,ax:30+rnd()*90,ay:15+rnd()*40,
+    px:rnd()*6.28,py:rnd()*6.28,k:1+Math.floor(rnd()*2),sp:rnd()*.6+.5,
+    crescent:i%3==0,sig:i%3==0?24:16,
+    pts:Array.from({length:n},()=>[gauss(),gauss(),rnd()*6.28])});
+}
+function draw(t){
+  g.fillStyle='#000';g.fillRect(0,0,1280,720);
+  const w=2*Math.PI*(t%DUR)/DUR;
+  for(const k of clusters){
+    const cx=k.cx+k.ax*Math.sin(w*k.k+k.px),cy=k.cy+k.ay*Math.sin(w*k.sp*2+k.py);
+    const rot=w*k.k+k.px;
+    for(const p of k.pts){
+      let x=p[0]*k.sig,y=p[1]*k.sig;
+      if(k.crescent){const a=p[2]/6.28*1.6-.8+rot*.3,r=34+p[0]*7;x=Math.cos(a)*r*.7;y=Math.sin(a)*r*1.3;}
+      x+=Math.sin(w*3+p[2])*2;y+=Math.cos(w*3+p[2]*2)*2;
+      g.fillStyle=`rgba(64,160,255,${.55+.45*Math.abs(Math.sin(p[2]*5))})`;
+      g.fillRect(cx+x,cy+y,2,2);
+    }
+  }
+}
+(function f(ms){draw(ms/1000);requestAnimationFrame(f)})(0);
+</script>
